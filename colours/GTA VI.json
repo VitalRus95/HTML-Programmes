@@ -1,0 +1,15 @@
+{
+    "--colour-bgr-1": "#1f1e70",
+    "--colour-bgr-2": "#4f1446",
+    "--colour-bgr-3": "#593802",
+    "--colour-text": "#f6f5f4",
+    "--colour-button": "#0c111e",
+    "--colour-border": "#ffffff",
+    "--colour-input": "#0b0f1a",
+    "--colour-tooltip": "#121725",
+    "--colour-hovered-bgr": "#222633",
+    "--colour-hovered-fgr": "#81b2ee",
+    "--colour-hovered-border": "#81b2ee",
+    "--colour-disabled-bgr": "#afafaf",
+    "--colour-disabled-fgr": "#1e1e1e"
+}

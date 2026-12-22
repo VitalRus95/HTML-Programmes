@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="color-scheme" content="only light" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Aestimo</title>
     <style>
@@ -617,6 +618,15 @@
         transform: translateX(-50%);
         overflow: auto;
         z-index: 9;
+      }
+
+      .mistake-attention:before {
+        content: "!";
+        font-weight: 600;
+        padding-inline: 4px;
+        margin-inline: -2px 2px;
+        background-color: var(--colour-text);
+        color: var(--colour-button);
       }
 
       .student-div {
@@ -1949,6 +1959,8 @@
        */
 
       /** @typedef Project
+       * @property {number} mainStudentsPerPage
+       * @property {number} editorStudentsPerPage
        * @property {string} source
        * @property {Work[]} translations
        * @property {number} paragraph
@@ -2486,6 +2498,8 @@
               project = JSON.parse(content);
               project.mainPage = 0;
               project.editorPage = 0;
+              scenes.main.itemsPerPageInput.value = project.mainStudentsPerPage || 5;
+              scenes.editor.itemsPerPageInput.value = project.editorStudentsPerPage || 5;
               fixProject();
               sortStudentsAlphabetically();
               updateMainParagraphsList();
@@ -2638,10 +2652,9 @@
             });
           });
 
-          // Check if at least one mistake is found
+          fillTableSection(scenes.findMistake.table, rows);
           if (mistakes.length === 0) return;
 
-          fillTableSection(scenes.findMistake.table, rows);
           scenes.findMistake.addButton.style.display = "flex";
           scenes.findMistake.addButton.onclick = function (event) {
             mistakes
@@ -3475,9 +3488,12 @@
           const list = scenes.addStudents.addedList.value.split("\n").filter((s) => s);
 
           list.forEach((s, i) => {
+            /** @type {string[]} */
+            let info = s.split("\t");
+
             project.translations.push({
-              student: s,
-              text: "",
+              student: info[0].trim(),
+              text: info.length > 1 ? info[1].replace(/\s{2,}/g, "\n") : "",
               mistakes: [],
             });
           });
@@ -3590,6 +3606,11 @@
             // This is a mistake
             /** @type {HTMLSpanElement} */
             const mistakeText = newChild(textDiv, "span");
+
+            // If the mistake affects the fragment's meaning, add exclamation mark near it
+            if (mistake.meaning === "obscured" || mistake.meaning === "lost") {
+              mistakeText.classList.add("mistake-attention");
+            }
 
             mistakeText.classList.add("mistake-text");
             mistakeText.textContent = textSlice;
@@ -3833,6 +3854,7 @@
 
           /** @type {HTMLTableRowElement} */
           const row = newChild(scenes.cancelMistake.table, "tr");
+          row.id = `found-mistake-${i}`;
 
           /** @type {HTMLTableCellElement} */
           const cell = newChild(row, "td");
@@ -3867,7 +3889,7 @@
           /** @type {RemoveMistakeFromTableInfo} */
           const data = {
             foundMistake: mistakes[i],
-            deletedRowIndex: row,
+            deletedRowIndex: i,
           };
           deleteButton.dataset.role = "delete-mistake-from-table";
           scriptData.set(deleteButton, data);
@@ -4361,10 +4383,8 @@
         // Language
         setUpLanguages();
 
-        // Max items per page
+        // Other
         scenes.main.showNames.checked = localStorage.getItem("mainShowNames") === "true";
-        scenes.main.itemsPerPageInput.value = +localStorage.getItem("mainStudentsPerPage") || 5;
-        scenes.editor.itemsPerPageInput.value = +localStorage.getItem("editorStudentsPerPage") || 5;
       }
 
       /**
